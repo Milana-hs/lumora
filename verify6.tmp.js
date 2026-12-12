@@ -1,0 +1,20 @@
+const { chromium } = require("playwright");
+(async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1400, height: 2200 } });
+  await page.goto("http://localhost:3000/departments", { waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(5000);
+  await page.screenshot({ path: "verify6-departments.png", fullPage: true });
+  await page.goto("http://localhost:3000/events", { waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(5000);
+  const srcs = await page.evaluate(() => Array.from(document.querySelectorAll('img')).map(i => i.src));
+  console.log("EVENTS IMG COUNT:", srcs.length, "UNIQUE:", new Set(srcs).size);
+  console.log(srcs.slice(0,15).join("\n"));
+  await page.screenshot({ path: "verify6-events.png", fullPage: true });
+  await page.goto("http://localhost:3000/stalls", { waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(5000);
+  const srcs2 = await page.evaluate(() => Array.from(document.querySelectorAll('img')).map(i => i.src));
+  console.log("STALLS IMG COUNT:", srcs2.length, "UNIQUE:", new Set(srcs2).size);
+  await page.screenshot({ path: "verify6-stalls.png", fullPage: true });
+  await browser.close();
+})();
